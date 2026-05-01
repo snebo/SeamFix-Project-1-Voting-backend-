@@ -15,7 +15,7 @@ export class User extends BaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column('string')
+  @Column({ update: false, type: 'string' })
   name: string;
 
   @Column('string', { unique: true, length: 255 })
