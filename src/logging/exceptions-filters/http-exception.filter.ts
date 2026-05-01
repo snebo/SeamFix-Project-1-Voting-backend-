@@ -16,31 +16,38 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const { httpAdapter } = this.httpAdapterHost;
     const ctx = host.switchToHttp();
 
-    const httpStatus: HttpStatus =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
-
     const request = ctx.getRequest<Request>();
 
-    const message: string =
-      exception instanceof HttpException
-        ? ((exception.getResponse() as { message?: string }).message ??
-          exception.message)
-        : 'Internal server error';
+    if (exception instanceof HttpException) {
+      const httpStatus = exception.getStatus();
+      const exceptionResponse = exception.getResponse();
 
-    const responseBody: {
-      statusCode: HttpStatus;
-      message: string;
-      timestamp: string;
-      path: string;
-    } = {
-      statusCode: httpStatus,
-      message,
-      timestamp: new Date().toISOString(),
-      path: httpAdapter.getRequestUrl(request) as string,
-    };
+      const responseBody =
+        typeof exceptionResponse === 'object' && exceptionResponse !== null
+          ? {
+              ...exceptionResponse,
+              timestamp: new Date().toISOString(),
+              path: httpAdapter.getRequestUrl(request) as string,
+            }
+          : {
+              statusCode: httpStatus,
+              message: exceptionResponse,
+              timestamp: new Date().toISOString(),
+              path: httpAdapter.getRequestUrl(request) as string,
+            };
 
-    httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
+      httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
+    } else {
+      httpAdapter.reply(
+        ctx.getResponse(),
+        {
+          statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+          message: 'Internal server error',
+          timestamp: new Date().toISOString(),
+          path: httpAdapter.getRequestUrl(request) as string,
+        },
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
   }
 }
