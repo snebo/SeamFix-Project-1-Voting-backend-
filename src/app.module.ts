@@ -5,6 +5,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { HealthModule } from './health/health.module';
 import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './logging/exceptions-filters/http-exception.filter';
+import { ConfigModule } from '@nestjs/config';
+import { validate } from './configuration/env-validation';
 
 @Module({
   imports: [
@@ -16,6 +18,12 @@ import { HttpExceptionFilter } from './logging/exceptions-filters/http-exception
           limit: 10,
         },
       ],
+    }),
+    ConfigModule.forRoot({
+      envFilePath: ['.env'],
+      isGlobal: true,
+      cache: true,
+      validate: validate,
     }),
     HealthModule,
   ],
