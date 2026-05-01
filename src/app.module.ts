@@ -3,11 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { HealthModule } from './health/health.module';
-import { APP_FILTER } from '@nestjs/core';
-import { HttpExceptionFilter } from './logging/exceptions-filters/http-exception.filter';
 import { ConfigModule } from '@nestjs/config';
 import { validate } from './configuration/env-validation';
 import { DatabaseModule } from './database/database.module';
+import { LoggingModule } from './logging/logging.module';
 
 @Module({
   imports: [
@@ -28,11 +27,9 @@ import { DatabaseModule } from './database/database.module';
     }),
     HealthModule,
     DatabaseModule,
+    LoggingModule,
   ],
   controllers: [AppController],
-  providers: [
-    AppService,
-    { provide: APP_FILTER, useClass: HttpExceptionFilter },
-  ],
+  providers: [AppService],
 })
 export class AppModule {}
