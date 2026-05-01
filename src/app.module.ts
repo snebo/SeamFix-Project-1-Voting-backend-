@@ -7,6 +7,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { HttpExceptionFilter } from './logging/exceptions-filters/http-exception.filter';
 import { ConfigModule } from '@nestjs/config';
 import { validate } from './configuration/env-validation';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { validate } from './configuration/env-validation';
       validate: validate,
     }),
     HealthModule,
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [
