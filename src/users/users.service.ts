@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User, VotingStatesTypes } from '../database/entities';
 import { Repository } from 'typeorm';
@@ -8,6 +13,8 @@ interface UserFindOptions {
   id?: string;
   email?: string;
 }
+// TODO :change this to a dto
+type UserUpdatableFields = Pick<User, 'email' | 'state' | 'passkey'>;
 
 @Injectable()
 export class UsersService {
@@ -32,6 +39,23 @@ export class UsersService {
     }
   }
 
+  async update(
+    userId: string,
+    dto: Partial<UserUpdatableFields>,
+  ): Promise<User> {
+    const user = await this.findOne({ id: userId });
+    if (!user) throw new NotFoundException('User not found');
+
+    const { email, state, passkey } = dto;
+    const sanitized: Partial<User> = {};
+    if (email !== undefined) sanitized.email = email;
+    if (state !== undefined) sanitized.state = state;
+    if (passkey !== undefined) sanitized.passkey = passkey;
+
+    Object.assign(user, sanitized);
+    return this.userRepository.save(user);
+  }
+
   async findOne(findOptions: UserFindOptions): Promise<User | null> {
     const { id, email } = findOptions;
     let user: User | null;
@@ -43,6 +67,16 @@ export class UsersService {
       throw new Error('invalid find options');
     }
     return user;
+  }
+
+  async adminUpdate(dto: Partial<User>): Promise<User> {
+    if (!dto.id) throw new BadRequestException('User id is required');
+
+    const user = await this.findOne({ id: dto.id });
+    if (!user) throw new NotFoundException('User not found');
+
+    Object.assign(user, dto);
+    return this.userRepository.save(user);
   }
 
   async findOneWithPasskey(email: string): Promise<User | null> {
