@@ -37,7 +37,9 @@ export class AuthService {
     if (!userEmail || !userPassword) {
       throw new BadRequestException();
     }
-    const user = await this.usersService.findOneWithPasskey(userEmail);
+    const user = await this.usersService.findOneWithPasskey({
+      email: userEmail,
+    });
     if (!user) throw new UnauthorizedException('Invalid login credentials');
     if (!bcrypt.compareSync(userPassword, user.passkey)) {
       throw new UnauthorizedException('Invalid login credentials');

@@ -79,11 +79,21 @@ export class UsersService {
     return this.userRepository.save(user);
   }
 
-  async findOneWithPasskey(email: string): Promise<User | null> {
-    return await this.userRepository.findOne({
-      where: { email },
-      select: ['id', 'email', 'passkey', 'roles', 'state'],
-    });
+  async findOneWithPasskey(findOptions: UserFindOptions): Promise<User> {
+    let user: User | null;
+    if (findOptions.email) {
+      user = await this.userRepository.findOne({
+        where: { email: findOptions.email },
+        select: ['id', 'email', 'passkey', 'roles', 'state'],
+      });
+    } else if (findOptions.id) {
+      user = await this.userRepository.findOne({
+        where: { email: findOptions.email },
+        select: ['id', 'email', 'passkey', 'roles', 'state'],
+      });
+    } else throw new Error('invalid find options');
+    if (!user) throw new NotFoundException('user not found');
+    return user;
   }
 
   async findAll(): Promise<User[]> {

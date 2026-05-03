@@ -19,8 +19,9 @@ export class AdminUsersService {
   ) {}
 
   async makeAdmin(adminId: string, userId: string): Promise<User> {
-    const user = await this.usersService.findOne({ id: userId });
+    const user = await this.usersService.findOneWithPasskey({ id: userId });
     if (!user) throw new NotFoundException('User not found');
+    this.logger.debug(`User: ${JSON.stringify(user)}`);
     if (user.roles.includes(UserRoles.ADMIN))
       throw new BadRequestException('User is already an admin');
     const updatedUser: Partial<User> = {
