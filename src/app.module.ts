@@ -10,6 +10,7 @@ import { LoggingModule } from './logging/logging.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { APP_GUARD } from '@nestjs/core';
+import { VotingModule } from './voting/voting.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { APP_GUARD } from '@nestjs/core';
     LoggingModule,
     AuthModule,
     UsersModule,
+    VotingModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,5 +1,6 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntity } from './base.entity';
+import { Vote } from './vote.entity';
 
 export const VotingStates = {
   LAGOS: 'lagos',
@@ -32,7 +33,7 @@ export class User extends BaseEntity {
   @Column({ select: false })
   passkey: string;
 
-  @Column({ select: false, nullable: true })
+  @Column({ select: false, nullable: true, type: 'text' })
   refresh_token_hash: string;
 
   @Column({
@@ -42,9 +43,12 @@ export class User extends BaseEntity {
   })
   roles: UserRoles[];
 
-  @Column({ nullable: true, select: false })
+  @Column({ nullable: true, select: false, type: 'uuid' })
   authorized_by: string;
 
   @Column({ type: 'timestamptz', nullable: true, select: false })
   authorized_at: Date | null;
+
+  @OneToMany(() => Vote, (vote) => vote.user)
+  votes: Vote[];
 }
