@@ -5,9 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User, VotingStatesTypes } from '../database/entities';
+import { User } from '../database/entities';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
+import { VotingStatesTypes } from '../common/types/voting-states.types';
 
 interface UserFindOptions {
   id?: string;
@@ -88,7 +89,7 @@ export class UsersService {
       });
     } else if (findOptions.id) {
       user = await this.userRepository.findOne({
-        where: { email: findOptions.email },
+        where: { id: findOptions.id },
         select: ['id', 'email', 'passkey', 'roles', 'state'],
       });
     } else throw new Error('invalid find options');

@@ -1,14 +1,10 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { Vote } from './vote.entity';
-
-export const VotingStates = {
-  LAGOS: 'lagos',
-  ABUJA: 'abuja',
-  ENUGU: 'enugu',
-} as const;
-export type VotingStatesTypes =
-  (typeof VotingStates)[keyof typeof VotingStates];
+import {
+  VotingStates,
+  type VotingStatesTypes,
+} from '../../common/types/voting-states.types';
 
 export enum UserRoles {
   ADMIN = 'admin',

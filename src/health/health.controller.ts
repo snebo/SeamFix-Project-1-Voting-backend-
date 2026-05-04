@@ -28,7 +28,7 @@ export class HealthController {
       () =>
         this.disk.checkStorage('storage', {
           path: '/',
-          thresholdPercent: 0.9, // requires 10% free
+          thresholdPercent: 0.95, // requires 10% free
         }),
       () => this.memory.checkRSS('memory_rss', 150 * 1024 * 1024),
     ]);

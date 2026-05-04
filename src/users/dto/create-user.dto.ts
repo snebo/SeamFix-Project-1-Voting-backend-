@@ -1,5 +1,5 @@
 import { IsEmail, IsEnum, IsNotEmpty } from 'class-validator';
-import { VotingStates } from '../../database/entities';
+import { VotingStates } from '../../common/types/voting-states.types';
 
 export class CreateUserDto {
   @IsNotEmpty()

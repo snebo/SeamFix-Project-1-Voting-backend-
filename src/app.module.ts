@@ -11,6 +11,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { APP_GUARD } from '@nestjs/core';
 import { VotingModule } from './voting/voting.module';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { VotingModule } from './voting/voting.module';
       cache: true,
       validate: validate,
     }),
+    ScheduleModule.forRoot(),
     HealthModule,
     DatabaseModule,
     LoggingModule,

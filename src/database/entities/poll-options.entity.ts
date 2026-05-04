@@ -9,6 +9,7 @@ import {
 import { BaseEntity } from './base.entity';
 import { Poll } from './poll.entity';
 import { Vote } from './vote.entity';
+import { User } from './user.entity';
 
 @Entity('poll_options')
 export class PollOption extends BaseEntity {
@@ -17,6 +18,13 @@ export class PollOption extends BaseEntity {
 
   @Column({ type: 'varchar', length: 255 })
   label: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  userId: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'userId' })
+  user: User | null;
 
   @Column({ type: 'uuid' })
   pollId: string;

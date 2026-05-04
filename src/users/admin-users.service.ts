@@ -25,7 +25,7 @@ export class AdminUsersService {
     if (user.roles.includes(UserRoles.ADMIN))
       throw new BadRequestException('User is already an admin');
     const updatedUser: Partial<User> = {
-      ...user,
+      id: user.id,
       roles: [...user.roles, UserRoles.ADMIN],
       authorized_by: adminId,
       authorized_at: new Date(),

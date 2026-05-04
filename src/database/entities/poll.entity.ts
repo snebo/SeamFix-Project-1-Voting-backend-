@@ -1,8 +1,11 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { VotingStates, type VotingStatesTypes } from './user.entity';
 import { Vote } from './vote.entity';
 import { PollOption } from './poll-options.entity';
+import {
+  VotingStates,
+  type VotingStatesTypes,
+} from '../../common/types/voting-states.types';
 
 @Entity('polls')
 export class Poll extends BaseEntity {
@@ -20,6 +23,9 @@ export class Poll extends BaseEntity {
 
   @Column({ type: 'timestamptz', nullable: false })
   expiresAt: Date;
+
+  @Column('uuid')
+  createdBy: string;
 
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
