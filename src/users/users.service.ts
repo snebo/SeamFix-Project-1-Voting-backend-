@@ -80,6 +80,27 @@ export class UsersService {
     return this.userRepository.save(user);
   }
 
+  async userProfile(userId: string): Promise<User> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      relations: ['votes'],
+      select: [
+        'id',
+        'email',
+        'name',
+        'state',
+        'roles',
+        'created_at',
+        'authorized_at',
+        'authorized_by',
+        'votes',
+      ],
+    });
+    if (!user) throw new NotFoundException('User not found');
+    this.logger.debug(`\nVOtes: ${JSON.stringify(user.votes)}`);
+    return user;
+  }
+
   async findOneWithPasskey(findOptions: UserFindOptions): Promise<User> {
     let user: User | null;
     if (findOptions.email) {
@@ -98,7 +119,9 @@ export class UsersService {
   }
 
   async findAll(): Promise<User[]> {
-    return await this.userRepository.find();
+    return await this.userRepository.find({
+      select: ['id', 'name', 'email', 'state', 'roles'],
+    });
   }
 
   async findAllUsersByState(state: VotingStatesTypes): Promise<User[]> {

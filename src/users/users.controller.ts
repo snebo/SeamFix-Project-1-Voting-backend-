@@ -43,6 +43,13 @@ export class UsersController {
     return this.adminService.makeAdmin(user.sub, id);
   }
 
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatusCode.Ok)
+  @Get('user-profile')
+  async getUserProfile(@CurrentUser() user: JwtPayload): Promise<User> {
+    return this.usersService.userProfile(user.sub);
+  }
+
   @UseGuards(AuthGuard, RolesGuard)
   @Roles([UserRoles.ADMIN])
   @HttpCode(HttpStatusCode.Ok)

@@ -21,7 +21,9 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { PollOptionResult, PollResult } from './poll.controller';
 import {
   MappedPollOption,
+  PollDetailResult,
   PollStatsResult,
+  PollStatus,
   PollWithCount,
 } from './types/poll.types';
 
@@ -85,22 +87,32 @@ export class PollService {
     });
   }
 
-  async findOne(id: string): Promise<Poll> {
-    const poll = await this.pollRepo.findOne({
-      where: { id, deleted: false },
-      relations: ['options', 'options.user'],
-    });
+  async findOne(id: string): Promise<PollDetailResult> {
+    const poll = (await this.pollRepo
+      .createQueryBuilder('poll')
+      .leftJoinAndSelect('poll.options', 'option')
+      .leftJoinAndSelect('option.user', 'user')
+      .where('poll.id = :id AND poll.deleted = false', { id })
+      .loadRelationCountAndMap('poll.totalVoteCount', 'poll.votes')
+      .loadRelationCountAndMap('option.voteCount', 'option.votes')
+      .getOne()) as unknown as PollWithCount;
 
     if (!poll) throw new NotFoundException('Poll not found');
-    return poll;
+
+    return this.mapPollToDetailResult(poll);
   }
 
-  async findByState(state: VotingStatesTypes): Promise<Poll[]> {
-    return await this.pollRepo.find({
-      where: { state, deleted: false },
-      relations: ['options'],
-      order: { created_at: 'DESC' },
-    });
+  async findByState(state: VotingStatesTypes): Promise<PollDetailResult[]> {
+    const polls = (await this.pollRepo
+      .createQueryBuilder('poll')
+      .leftJoinAndSelect('poll.options', 'option')
+      .where('poll.state = :state AND poll.deleted = false', { state })
+      .orderBy('poll.created_at', 'DESC')
+      .loadRelationCountAndMap('poll.totalVoteCount', 'poll.votes')
+      .loadRelationCountAndMap('option.voteCount', 'option.votes')
+      .getMany()) as unknown as PollWithCount[];
+
+    return polls.map((poll) => this.mapPollToDetailResult(poll));
   }
 
   async updatePoll(id: string, dto: UpdatePollDto): Promise<Poll> {
@@ -262,6 +274,41 @@ export class PollService {
         },
       };
     });
+  }
+
+  private mapPollToDetailResult(poll: PollWithCount): PollDetailResult {
+    const { totalVoteCount = 0, options = [] } = poll;
+
+    const mappedOptions = options.map((opt) => {
+      const votes = opt.voteCount ?? 0;
+      return {
+        ...(opt as PollOption),
+        voteCount: votes,
+        percentage: totalVotesSafe(votes, totalVoteCount),
+      };
+    });
+
+    return {
+      ...(poll as Poll),
+      options: mappedOptions,
+      totalVoteCount,
+      status: this.resolvePollStatus(poll),
+    };
+  }
+
+  private resolvePollStatus(poll: Poll): PollStatus {
+    if (!poll.isActive) return PollStatus.CLOSED;
+
+    const now = new Date();
+    const created = new Date(poll.created_at);
+    const expires = new Date(poll.expiresAt);
+
+    if (now > expires) return PollStatus.EXPIRED;
+
+    const ageInHours = (now.getTime() - created.getTime()) / (1000 * 60 * 60);
+    if (ageInHours < 24) return PollStatus.NEW;
+
+    return PollStatus.ACTIVE;
   }
 
   @Cron(CronExpression.EVERY_HOUR)

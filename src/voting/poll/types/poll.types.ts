@@ -24,3 +24,19 @@ export interface PollStatsResult extends Omit<Poll, 'options'> {
     percentage: number;
   };
 }
+
+export enum PollStatus {
+  NEW = 'NEW',
+  ACTIVE = 'ACTIVE',
+  CLOSED = 'CLOSED',
+  EXPIRED = 'EXPIRED',
+}
+
+export interface PollDetailResult extends Poll {
+  totalVoteCount: number;
+  status: PollStatus;
+  options: (PollOption & {
+    voteCount: number;
+    percentage: number;
+  })[];
+}
