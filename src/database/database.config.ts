@@ -13,4 +13,5 @@ export const DatabaseConfig = (
   autoLoadEntities: true,
   synchronize: config.get<string>('NODE_ENV') === 'development',
   logging: config.get<string>('NODE_ENV') === 'development',
+  ssl: !(config.get<string>('NODE_ENV') === 'development'),
 });
