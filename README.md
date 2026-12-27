@@ -1,5 +1,9 @@
 # SeamFix Voting API
 
+**Live demo:** https://seam-fix-project-1-voting-frontend.vercel.app (sign in as voter or admin with one click; sample data resets daily)
+
+**API:** https://voting-brmu.onrender.com
+
 State-by-state polls: admins create them, voters vote once in polls for their own state, and results open when a poll closes.
 
 NestJS, TypeORM and PostgreSQL. The web app is in [SeamFix-Project-1-Voting-frontend-](https://github.com/snebo/SeamFix-Project-1-Voting-frontend-) (Angular).
