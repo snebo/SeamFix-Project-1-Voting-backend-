@@ -40,7 +40,8 @@ export class UsersController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: JwtPayload,
   ): Promise<User> {
-    return this.adminService.makeAdmin(user.sub, id);
+    await this.adminService.makeAdmin(user.sub, id);
+    return this.usersService.findPublicById(id);
   }
 
   @UseGuards(AuthGuard)
@@ -55,6 +56,6 @@ export class UsersController {
   @HttpCode(HttpStatusCode.Ok)
   @Get(':id')
   async findUser(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
-    return await this.usersService.findOneWithPasskey({ id });
+    return this.usersService.findPublicById(id);
   }
 }

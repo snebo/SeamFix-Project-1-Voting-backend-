@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,6 +10,8 @@ import { User } from '../database/entities';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { VotingStatesTypes } from '../common/types/voting-states.types';
+import { isUniqueViolation } from '../common/is-unique-violation';
+import { maskEmail } from '../demo/demo.config';
 
 interface UserFindOptions {
   id?: string;
@@ -36,7 +39,12 @@ export class UsersService {
     try {
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException(error);
+      if (isUniqueViolation(error)) {
+        throw new ConflictException(
+          'An account with this email already exists',
+        );
+      }
+      throw error;
     }
   }
 
@@ -119,9 +127,20 @@ export class UsersService {
   }
 
   async findAll(): Promise<User[]> {
-    return await this.userRepository.find({
+    const users = await this.userRepository.find({
       select: ['id', 'name', 'email', 'state', 'roles'],
     });
+    return users.map((user) => ({ ...user, email: maskEmail(user.email) }));
+  }
+
+  /** One user without the password hash, for admin views. */
+  async findPublicById(id: string): Promise<User> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      select: ['id', 'name', 'email', 'state', 'roles'],
+    });
+    if (!user) throw new NotFoundException('User not found');
+    return { ...user, email: maskEmail(user.email) };
   }
 
   async findAllUsersByState(state: VotingStatesTypes): Promise<User[]> {

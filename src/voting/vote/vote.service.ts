@@ -1,8 +1,8 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
-  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
@@ -12,6 +12,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CastVoteDto } from './dto/cast-vote.dto';
 import { PollService } from '../poll/poll.service';
 import { UsersService } from '../../users/users.service';
+import { isUniqueViolation } from '../../common/is-unique-violation';
 
 @Injectable()
 export class VoteService {
@@ -65,7 +66,7 @@ export class VoteService {
     });
 
     if (existingVote) {
-      throw new BadRequestException('You have already voted on this poll');
+      throw new ConflictException('You have already voted on this poll');
     }
 
     return this.dataSource.transaction(async (manager) => {
@@ -78,7 +79,11 @@ export class VoteService {
       try {
         return await manager.save(Vote, vote);
       } catch (error) {
-        throw new InternalServerErrorException(JSON.stringify(error));
+        // Two requests at once can both pass the check above.
+        if (isUniqueViolation(error)) {
+          throw new ConflictException('You have already voted on this poll');
+        }
+        throw error;
       }
     });
   }
