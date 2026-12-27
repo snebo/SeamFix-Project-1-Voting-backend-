@@ -11,6 +11,7 @@ import { RequestLog } from '../../database/entities';
 import { Repository } from 'typeorm';
 import { Observable, tap } from 'rxjs';
 import { Request, Response } from 'express';
+import { redact } from '../redact';
 
 interface HttpError {
   status?: number;
@@ -58,8 +59,10 @@ export class RequestLogInterceptor implements NestInterceptor {
             url: req.url,
             userAgent: (req.headers['user-agent'] as string) ?? null,
             ip: req.ip,
-            requestBody: (req.body ?? null) as Record<string, unknown>,
-            responseBody: (responseBody ?? null) as Record<string, unknown>,
+            requestBody: redact((req.body ?? null) as Record<string, unknown>),
+            responseBody: redact(
+              (responseBody ?? null) as Record<string, unknown>,
+            ),
             statusCode,
             durationMs,
           }).catch((err: unknown) =>
@@ -83,7 +86,7 @@ export class RequestLogInterceptor implements NestInterceptor {
             url: req.url,
             userAgent: (req.headers['user-agent'] as string) ?? null,
             ip: req.ip,
-            requestBody: (req.body ?? null) as Record<string, unknown>,
+            requestBody: redact((req.body ?? null) as Record<string, unknown>),
             responseBody: { error: error.message },
             statusCode,
             durationMs,

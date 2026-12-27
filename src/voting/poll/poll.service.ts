@@ -283,6 +283,10 @@ export class PollService {
       const votes = opt.voteCount ?? 0;
       return {
         ...(opt as PollOption),
+        // Candidates' email addresses are not part of a ballot.
+        user: opt.user
+          ? ({ id: opt.user.id, name: opt.user.name } as User)
+          : opt.user,
         voteCount: votes,
         percentage: totalVotesSafe(votes, totalVoteCount),
       };

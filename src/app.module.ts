@@ -12,6 +12,7 @@ import { UsersModule } from './users/users.module';
 import { APP_GUARD } from '@nestjs/core';
 import { VotingModule } from './voting/voting.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { DemoModule } from './demo/demo.module';
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { ScheduleModule } from '@nestjs/schedule';
       throttlers: [
         {
           ttl: 60000,
-          limit: 10,
+          // One page view makes several requests.
+          limit: 120,
         },
       ],
     }),
@@ -36,6 +38,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     AuthModule,
     UsersModule,
     VotingModule,
+    DemoModule,
   ],
   controllers: [AppController],
   providers: [
